@@ -1,6 +1,6 @@
 import { HealthData } from '../types/health';
 
-export function generateMockHealthData(year: number = 2024): Omit<HealthData, 'id' | 'user_id' | 'created_at'>[] {
+export function generateMockHealthData(year: number = 2025): Omit<HealthData, 'id' | 'user_id' | 'created_at'>[] {
   const data: Omit<HealthData, 'id' | 'user_id' | 'created_at'>[] = [];
   const startDate = new Date(year, 0, 1);
   const endDate = new Date(year, 11, 31);

@@ -4,6 +4,7 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { StoryViewer } from './components/StoryViewer';
 import { useHealthData } from './hooks/useHealthData';
 import { shareToSocial, downloadAsImage } from './utils/shareUtils';
+import { supabase } from './lib/supabase';
 
 type AppState = 'landing' | 'loading' | 'story';
 
@@ -25,9 +26,9 @@ function App() {
   const [appState, setAppState] = useState<AppState>('landing');
   const { insights, loading, stage, generateData } = useHealthData(2024);
 
-  const handleStart = async () => {
+  const handleStart = async (userId: string = 'demo-user') => {
     setAppState('loading');
-    await generateData();
+    await generateData(userId);
     setAppState('story');
   };
 
@@ -40,9 +41,38 @@ function App() {
 
     initAppleAuth();
     // This throws if the user cancels, so the caller handles the error
-    await window.AppleID.auth.signIn();
-    // Successfully signed in — proceed to generate wrapped with demo data
-    await handleStart();
+    const response = await window.AppleID.auth.signIn();
+
+    let userId = 'demo-user';
+
+    if (supabase) {
+      const { data, error } = await supabase.auth.signInWithIdToken({
+        provider: 'apple',
+        token: response.authorization.id_token,
+      });
+
+      if (error) throw error;
+
+      const user = data.user;
+      if (user) {
+        userId = user.id;
+
+        const firstName = response.user?.name?.firstName ?? '';
+        const lastName = response.user?.name?.lastName ?? '';
+        const displayName = `${firstName} ${lastName}`.trim() || (user.email ?? '');
+
+        const { error: upsertError } = await supabase.from('profiles').upsert({
+          id: user.id,
+          email: user.email ?? '',
+          display_name: displayName,
+          updated_at: new Date().toISOString(),
+        });
+
+        if (upsertError) throw upsertError;
+      }
+    }
+
+    await handleStart(userId);
   };
 
   const handleShare = async (platform: string) => {

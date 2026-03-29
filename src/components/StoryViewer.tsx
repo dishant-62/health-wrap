@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { YearlyInsights } from '../types/health';
@@ -13,6 +13,9 @@ import { StreakSlide } from './slides/StreakSlide';
 import { PersonalitySlide } from './slides/PersonalitySlide';
 import { SummarySlide } from './slides/SummarySlide';
 import { ShareSlide } from './slides/ShareSlide';
+import { SharePanel } from './SharePanel';
+
+const SLIDE_CAPTURE_ID = 'current-slide-capture';
 
 interface StoryViewerProps {
   insights: YearlyInsights;
@@ -22,6 +25,7 @@ interface StoryViewerProps {
 
 export function StoryViewer({ insights, onShare, onDownload }: StoryViewerProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const touchStartX = useRef(0);
 
   const slides = [
     <IntroSlide key="intro" year={insights.year} />,
@@ -82,14 +86,13 @@ export function StoryViewer({ insights, onShare, onDownload }: StoryViewerProps)
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [currentSlide]);
 
-  let touchStartX = 0;
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX = e.touches[0].clientX;
+    touchStartX.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartX - touchEndX;
+    const diff = touchStartX.current - touchEndX;
 
     if (Math.abs(diff) > 50) {
       if (diff > 0) {
@@ -106,9 +109,16 @@ export function StoryViewer({ insights, onShare, onDownload }: StoryViewerProps)
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <AnimatePresence mode="wait">
-        {slides[currentSlide]}
-      </AnimatePresence>
+      <div id={SLIDE_CAPTURE_ID} className="w-full h-full">
+        <AnimatePresence mode="wait">
+          {slides[currentSlide]}
+        </AnimatePresence>
+      </div>
+
+      {/* Share button — top right, always visible */}
+      <div className="absolute top-4 right-4 z-20">
+        <SharePanel year={insights.year} slideId={SLIDE_CAPTURE_ID} />
+      </div>
 
       <div className="absolute bottom-8 left-0 right-0 flex justify-center items-center gap-4 px-6 z-10">
         <button

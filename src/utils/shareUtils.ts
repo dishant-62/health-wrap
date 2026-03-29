@@ -1,22 +1,27 @@
 import { toPng } from 'html-to-image';
 
-export async function downloadAsImage(elementId: string, filename: string = 'health-wrapped.png') {
+const CAPTURE_QUALITY = 1;
+const CAPTURE_PIXEL_RATIO = 2;
+
+export async function captureSlide(elementId: string): Promise<string | null> {
   const element = document.getElementById(elementId);
-  if (!element) return;
-
+  if (!element) return null;
   try {
-    const dataUrl = await toPng(element, {
-      quality: 1,
-      pixelRatio: 2,
-    });
-
-    const link = document.createElement('a');
-    link.download = filename;
-    link.href = dataUrl;
-    link.click();
+    return await toPng(element, { quality: CAPTURE_QUALITY, pixelRatio: CAPTURE_PIXEL_RATIO });
   } catch (error) {
-    console.error('Error generating image:', error);
+    console.error('Error capturing slide:', error);
+    return null;
   }
+}
+
+export async function downloadAsImage(elementId: string, filename: string = 'health-wrapped.png') {
+  const dataUrl = await captureSlide(elementId);
+  if (!dataUrl) return;
+
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = dataUrl;
+  link.click();
 }
 
 export async function shareToSocial(platform: string, text: string = 'Check out my Health Wrapped! 💪') {

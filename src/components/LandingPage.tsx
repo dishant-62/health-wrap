@@ -157,7 +157,7 @@ export function LandingPage({ onStart, onAppleSignIn }: LandingPageProps) {
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2 }}
         >
-          Connect Apple Health for real insights, or explore with demo data.
+          Upload your Apple Health export for real insights, or explore with demo data.
         </motion.p>
       </motion.div>
     </div>

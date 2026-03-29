@@ -1,29 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { HealthData, YearlyInsights } from '../types/health';
 import { generateMockHealthData, addVariation } from '../utils/mockData';
 import { generateYearlyInsights } from '../utils/insightGenerator';
 
-export function useHealthData(year: number = 2024) {
+export function useHealthData(year: number = 2025) {
   const [healthData, setHealthData] = useState<HealthData[]>([]);
   const [insights, setInsights] = useState<YearlyInsights | null>(null);
   const [loading, setLoading] = useState(false);
   const [stage, setStage] = useState('');
 
-  const generateData = async (userId: string = 'demo-user') => {
+  const generateData = async (userId: string = 'demo-user', realHealthData?: HealthData[]) => {
     setLoading(true);
 
     setStage('Analyzing your health data...');
     await sleep(800);
 
-    const mockData = generateMockHealthData(year);
-    const dataWithVariation = addVariation(mockData, 'improvement');
+    let fullData: HealthData[];
 
-    const fullData: HealthData[] = dataWithVariation.map(d => ({
-      ...d,
-      id: crypto.randomUUID(),
-      user_id: userId,
-      created_at: new Date().toISOString(),
-    }));
+    if (realHealthData && realHealthData.length > 0) {
+      fullData = realHealthData;
+    } else {
+      const mockData = generateMockHealthData(year);
+      const dataWithVariation = addVariation(mockData, 'improvement');
+      fullData = dataWithVariation.map(d => ({
+        ...d,
+        id: crypto.randomUUID(),
+        user_id: userId,
+        created_at: new Date().toISOString(),
+      }));
+    }
 
     setHealthData(fullData);
 

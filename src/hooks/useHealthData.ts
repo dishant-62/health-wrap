@@ -9,7 +9,7 @@ export function useHealthData(year: number = 2024) {
   const [loading, setLoading] = useState(false);
   const [stage, setStage] = useState('');
 
-  const generateData = async () => {
+  const generateData = async (userId: string = 'demo-user') => {
     setLoading(true);
 
     setStage('Analyzing your health data...');
@@ -21,7 +21,7 @@ export function useHealthData(year: number = 2024) {
     const fullData: HealthData[] = dataWithVariation.map(d => ({
       ...d,
       id: crypto.randomUUID(),
-      user_id: 'demo-user',
+      user_id: userId,
       created_at: new Date().toISOString(),
     }));
 
@@ -30,7 +30,7 @@ export function useHealthData(year: number = 2024) {
     setStage('Calculating insights...');
     await sleep(1000);
 
-    const yearlyInsights = generateYearlyInsights(fullData, year, 'demo-user');
+    const yearlyInsights = generateYearlyInsights(fullData, year, userId);
 
     setStage('Generating your story...');
     await sleep(800);

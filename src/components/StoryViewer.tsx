@@ -58,7 +58,7 @@ export function StoryViewer({ insights, onShare, onDownload }: StoryViewerProps)
     />,
     <ShareSlide
       key="share"
-      year={insights.year}
+      insights={insights}
       onShare={onShare}
       onDownload={onDownload}
     />,
@@ -115,11 +115,6 @@ export function StoryViewer({ insights, onShare, onDownload }: StoryViewerProps)
         </AnimatePresence>
       </div>
 
-      {/* Share button — top right, always visible */}
-      <div className="absolute top-4 right-4 z-20">
-        <SharePanel year={insights.year} slideId={SLIDE_CAPTURE_ID} />
-      </div>
-
       <div className="absolute bottom-8 left-0 right-0 flex justify-center items-center gap-4 px-6 z-10">
         <button
           onClick={prevSlide}
@@ -158,6 +153,8 @@ export function StoryViewer({ insights, onShare, onDownload }: StoryViewerProps)
         >
           <ChevronRight className="w-6 h-6" />
         </button>
+
+        <SharePanel year={insights.year} slideId={SLIDE_CAPTURE_ID} />
       </div>
     </div>
   );
